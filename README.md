@@ -34,8 +34,8 @@
 ### Setup
 
 ```bash
-git clone <repo-url>
-cd newsletter-gen
+git clone https://github.com/Dsp023/hottake.git
+cd hottake
 npm install
 ```
 
