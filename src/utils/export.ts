@@ -1,3 +1,5 @@
+import { parseMarkdown } from "./markdown";
+
 export function exportAsHTML(markdownContent: string, topic: string): void {
     const html = `<!DOCTYPE html>
 <html lang="en">
@@ -48,7 +50,7 @@ export function exportAsHTML(markdownContent: string, topic: string): void {
     <span>HOT<span class="accent">TAKE</span></span>
   </div>
   <p class="topic">Topic: ${topic}</p>
-  ${simpleMarkdownToHTML(markdownContent)}
+  ${parseMarkdown(markdownContent)}
   <div class="footer">Generated with HotTake — AI Newsletter Generator</div>
 </body>
 </html>`;
@@ -66,29 +68,4 @@ export function exportAsHTML(markdownContent: string, topic: string): void {
 
 export function exportAsPDF(): void {
     window.print();
-}
-
-function simpleMarkdownToHTML(md: string): string {
-    let html = md
-        .replace(/^### (.*$)/gim, "<h3>$1</h3>")
-        .replace(/^## (.*$)/gim, "<h2>$1</h2>")
-        .replace(/^# (.*$)/gim, "<h1>$1</h1>")
-        .replace(/\*\*\*(.*?)\*\*\*/gim, "<strong><em>$1</em></strong>")
-        .replace(/\*\*(.*?)\*\*/gim, "<strong>$1</strong>")
-        .replace(/\*(.*?)\*/gim, "<em>$1</em>")
-        .replace(
-            /\[(.*?)\]\((.*?)\)/gim,
-            '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>'
-        )
-        .replace(/^\> (.*$)/gim, "<blockquote>$1</blockquote>")
-        .replace(/^---$/gim, "<hr />")
-        .replace(/^\- (.*$)/gim, "<li>$1</li>")
-        .replace(/^\* (.*$)/gim, "<li>$1</li>")
-        .replace(/\n\n/gim, "</p><p>")
-        .replace(/\n/gim, "<br />");
-
-    html = html.replace(/((?:<li>[\s\S]*?<\/li>\s*)+)/gi, "<ul>$1</ul>");
-    html = html.replace(/<\/li>\s*<br \/>\s*<li>/gi, "</li><li>");
-
-    return `<p>${html}</p>`;
 }

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
 import Link from "next/link";
@@ -14,34 +14,9 @@ import { PROVIDERS } from "@/utils/providers";
 import { ThemeToggle } from "@/components/theme-provider";
 import { exportAsHTML, exportAsPDF } from "@/utils/export";
 import { createShareURL } from "@/utils/sharing";
+import { parseMarkdown } from "@/utils/markdown";
 
-/* â”€â”€â”€ Markdown Renderer â”€â”€â”€ */
-function renderMarkdown(md: string): string {
-    let html = md
-        .replace(/^### (.*$)/gim, "<h3>$1</h3>")
-        .replace(/^## (.*$)/gim, "<h2>$1</h2>")
-        .replace(/^# (.*$)/gim, "<h1>$1</h1>")
-        .replace(/\*\*\*(.*?)\*\*\*/gim, "<strong><em>$1</em></strong>")
-        .replace(/\*\*(.*?)\*\*/gim, "<strong>$1</strong>")
-        .replace(/\*(.*?)\*/gim, "<em>$1</em>")
-        .replace(
-            /\[(.*?)\]\((.*?)\)/gim,
-            '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>'
-        )
-        .replace(/^\> (.*$)/gim, "<blockquote>$1</blockquote>")
-        .replace(/^---$/gim, "<hr />")
-        .replace(/^\- (.*$)/gim, "<li>$1</li>")
-        .replace(/^\* (.*$)/gim, "<li>$1</li>")
-        .replace(/\n\n/gim, "</p><p>")
-        .replace(/\n/gim, "<br />");
-
-    html = html.replace(/((?:<li>[\s\S]*?<\/li>\s*)+)/gi, "<ul>$1</ul>");
-    html = html.replace(/<\/li>\s*<br \/>\s*<li>/gi, "</li><li>");
-
-    return `<p>${html}</p>`;
-}
-
-/* â”€â”€â”€ Intersection Observer Hook â”€â”€â”€ */
+/* --- Intersection Observer Hook --- */
 function useReveal<T extends HTMLElement>(): [React.RefObject<T | null>, boolean] {
     const ref = useRef<T | null>(null);
     const [visible, setVisible] = useState(false);
@@ -65,7 +40,7 @@ function useReveal<T extends HTMLElement>(): [React.RefObject<T | null>, boolean
     return [ref, visible];
 }
 
-/* â”€â”€â”€ Loading Skeleton â”€â”€â”€ */
+/* --- Loading Skeleton --- */
 function LoadingSkeleton() {
     return (
         <div className="space-y-8">
@@ -356,7 +331,7 @@ export default function GeneratePage() {
                     {/* Hero */}
                     <div
                         ref={heroRef}
-                        className={`pt-16 sm:pt-24 pb-8 stagger ${heroVisible ? "visible" : ""}`}
+                        className={`pt-16 sm:pt-24 pb-8 stagger \${heroVisible ? "visible" : ""}`}
                     >
                         <p className="text-[10px] sm:text-xs tracking-[0.25em] uppercase text-[var(--muted)] mb-4 font-medium">
                             Generator
@@ -385,7 +360,7 @@ export default function GeneratePage() {
                     {/* --- FORM --- */}
                     <div
                         ref={formRef}
-                        className={`pb-10 ${formVisible ? "animate-reveal-up" : "opacity-0"}`}
+                        className={`pb-10 \${formVisible ? "animate-reveal-up" : "opacity-0"}`}
                     >
                         {/* Tone Selector */}
                         <div className="mb-5">
@@ -397,7 +372,7 @@ export default function GeneratePage() {
                                     <button
                                         key={t.key}
                                         onClick={() => setTone(t.key)}
-                                        className={`px-5 py-2.5 text-xs font-medium transition-all duration-200 cursor-pointer border ${tone === t.key
+                                        className={`px-5 py-2.5 text-xs font-medium transition-all duration-200 cursor-pointer border \${tone === t.key
                                             ? "bg-[var(--accent)] text-black border-[#ff6b35]"
                                             : "bg-transparent text-[var(--text-secondary)] border-[var(--border)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
                                             }`}
@@ -414,7 +389,7 @@ export default function GeneratePage() {
                         <form onSubmit={handleGenerate} className="max-w-2xl">
                             <label
                                 htmlFor="topic-input"
-                                className="block text-[10px] tracking-[0.2em] uppercase text-[var(--muted-dim)] mb-3 font-medium"
+                                className="block text-[10px] tracking-[0.2em] uppercase text-[var(--muted-dim)] mb-3 font-medium cursor-pointer"
                             >
                                 Your Topic
                             </label>
@@ -480,14 +455,14 @@ export default function GeneratePage() {
                                 onClick={() => setShowAdvanced(!showAdvanced)}
                                 className="text-[10px] tracking-[0.2em] uppercase text-[var(--muted)] mb-3 font-medium flex items-center gap-2 cursor-pointer hover:text-[var(--accent)] transition-colors"
                             >
-                                <span className={`transition-transform duration-200 ${showAdvanced ? 'rotate-90' : ''}`}>▸</span>
+                                <span className={`transition-transform duration-200 \${showAdvanced ? 'rotate-90' : ''}`}>▸</span>
                                 Advanced Options
                             </button>
                             {showAdvanced && (
                                 <div className="animate-reveal-up">
                                     <label
                                         htmlFor="custom-prompt"
-                                        className="block text-[10px] tracking-[0.2em] uppercase text-[var(--muted)] mb-2 font-medium"
+                                        className="block text-[10px] tracking-[0.2em] uppercase text-[var(--muted)] mb-2 font-medium cursor-pointer"
                                     >
                                         Custom Instructions
                                     </label>
@@ -582,7 +557,7 @@ export default function GeneratePage() {
                                 <div className="w-16 h-1 bg-[var(--accent)] mb-8" />
                                 <div
                                     className="newsletter-content"
-                                    dangerouslySetInnerHTML={{ __html: renderMarkdown(newsletter) }}
+                                    dangerouslySetInnerHTML={{ __html: parseMarkdown(newsletter) }}
                                 />
                             </article>
                         </div>
@@ -590,7 +565,7 @@ export default function GeneratePage() {
                 </section>
             </main>
 
-            {/* â•â•â• FOOTER â•â•â• */}
+            {/* --- FOOTER --- */}
             <footer className="relative z-10 border-t border-[var(--border)]">
                 <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-16 py-6 flex items-center justify-between">
                     <p className="text-[10px] text-[var(--muted-dim)]">

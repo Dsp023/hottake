@@ -82,7 +82,7 @@ src/
     ├── export.ts             # HTML/PDF export
     ├── sharing.ts            # URL encode/decode
     ├── rss.ts                # Google News RSS fetcher
-    └── gemini.js             # Legacy Gemini helper
+    └── markdown.ts           # Consolidated MD parser
 ```
 
 ## API Keys
